@@ -1,67 +1,114 @@
-const API_URL = "https://api.adviceslip.com/advice";
+const statusBadge = document.getElementById("status-badge");
+const adviceText = document.getElementById("advice-text");
+const loadingMessage = document.getElementById("loading-message");
+const errorMessage = document.getElementById("error-message");
+const adviceIdInput = document.getElementById("advice-id-input");
+const generateBtn = document.getElementById("generate-btn");
 
-const adviceText = document.getElementById("adviceText");
-const statusBadge = document.getElementById("statusBadge");
-const loadingMessage = document.getElementById("loadingMessage");
-const errorBox = document.getElementById("errorBox");
-const fetchBtn = document.getElementById("fetchBtn");
+const adviceIdCell = document.getElementById("advice-id");
+const adviceLengthCell = document.getElementById("advice-length");
+const adviceWordsCell = document.getElementById("advice-words");
+const adviceSourceCell = document.getElementById("advice-source");
+const adviceUpdatedCell = document.getElementById("advice-updated");
 
-const metaId = document.getElementById("metaId");
-const metaChars = document.getElementById("metaChars");
-const metaSource = document.getElementById("metaSource");
-const metaTime = document.getElementById("metaTime");
+const BASE_API_URL = "https://api.adviceslip.com/advice";
 
-function setBadge(text, variant) {
+function setStatus(text, stateClass = "") {
   statusBadge.textContent = text;
-  statusBadge.className = `badge badge--${variant}`;
-}
-
-async function fetchAdvice() {
-  // Stare inițială de încărcare
-  fetchBtn.disabled = true;
-  loadingMessage.classList.remove("hidden");
-  errorBox.classList.add("hidden");
-  errorBox.textContent = "";
-  setBadge("Se încarcă", "loading");
-
-  console.log("Pornire cerere către Advice Slip API:", API_URL);
-
-  try {
-    const response = await fetch(API_URL, { cache: "no-cache" });
-
-    if (!response.ok) {
-      throw new Error(`Eroare HTTP! Cod status: ${response.status}`);
-    }
-
-    const data = await response.json();
-    console.log("Obiect JSON primit:", data);
-
-    if (!data.slip || typeof data.slip.advice !== "string") {
-      throw new Error("Formatul răspunsului primit de la API este invalid.");
-    }
-
-    const { id, advice } = data.slip;
-    const fetchTime = new Date().toLocaleTimeString("ro-RO");
-
-    // Actualizare UI și tabel metadate
-    adviceText.textContent = `„${advice}”`;
-    metaId.textContent = `#${id}`;
-    metaChars.textContent = `${advice.length} caractere`;
-    metaSource.textContent = "Advice Slip API (api.adviceslip.com)";
-    metaTime.textContent = fetchTime;
-
-    setBadge("Activ", "success");
-  } catch (error) {
-    console.error("Eroare la preluarea sfatului:", error);
-
-    errorBox.textContent = `Nu s-a putut încărca sfatul: ${error.message}`;
-    errorBox.classList.remove("hidden");
-    setBadge("Eroare", "error");
-  } finally {
-    loadingMessage.classList.add("hidden");
-    fetchBtn.disabled = false;
+  statusBadge.classList.remove("is-loading", "is-error");
+  if (stateClass) {
+    statusBadge.classList.add(stateClass);
   }
 }
 
-fetchBtn.addEventListener("click", fetchAdvice);
-document.addEventListener("DOMContentLoaded", fetchAdvice);
+function setLoadingState(isLoading) {
+  loadingMessage.hidden = !isLoading;
+  generateBtn.disabled = isLoading;
+  adviceIdInput.disabled = isLoading;
+
+  if (isLoading) {
+    errorMessage.hidden = true;
+    errorMessage.textContent = "";
+    setStatus("Se încarcă...", "is-loading");
+  }
+}
+
+function showError(message) {
+  errorMessage.textContent = message;
+  errorMessage.hidden = false;
+  setStatus("Eroare", "is-error");
+}
+
+function countWords(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return 0;
+  return trimmed.split(/\s+/).length;
+}
+
+function formatCurrentTime() {
+  return new Date().toLocaleTimeString("ro-RO", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+}
+
+async function fetchAdvice() {
+  const rawId = adviceIdInput.value.trim();
+  let endpoint = BASE_API_URL;
+
+  if (rawId !== "") {
+    const parsedId = Number(rawId);
+    if (!Number.isInteger(parsedId) || parsedId < 1) {
+      showError("Te rog introdu un ID valid (număr întreg pozitiv).");
+      return;
+    }
+    endpoint = `${BASE_API_URL}/${parsedId}`;
+  }
+
+  console.log(`[Advice API] Pornire cerere către: ${endpoint}`);
+  setLoadingState(true);
+
+  try {
+    const response = await fetch(endpoint, { cache: "no-store" });
+
+    if (!response.ok) {
+      throw new Error(`Eroare HTTP: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+
+    if (!data.slip) {
+      const apiError = data.message?.text || "Nu s-a găsit niciun sfat pentru acest ID.";
+      throw new Error(apiError);
+    }
+
+    console.log("[Advice API] Succes! Răspuns JSON primit:", data);
+
+    const { id, advice } = data.slip;
+    const charLength = advice.length;
+    const wordCount = countWords(advice);
+
+    adviceText.textContent = advice;
+    adviceIdCell.textContent = `#${id}`;
+    adviceLengthCell.textContent = `${charLength} caractere`;
+    adviceWordsCell.textContent = `${wordCount} cuvinte`;
+    adviceSourceCell.textContent = "Advice Slip API";
+    adviceUpdatedCell.textContent = formatCurrentTime();
+
+    setStatus("Activ");
+  } catch (error) {
+    console.error("[Advice API] Eroare la preluarea sfatului:", error);
+    showError(`Nu s-a putut încărca sfatul: ${error.message}`);
+  } finally {
+    setLoadingState(false);
+  }
+}
+
+generateBtn.addEventListener("click", fetchAdvice);
+
+adviceIdInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    fetchAdvice();
+  }
+});

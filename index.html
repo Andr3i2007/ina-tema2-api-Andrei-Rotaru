@@ -1,84 +1,103 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sfaturi de Viață — Advice Slip</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator de Sfaturi – Advice Slip API</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="card">
-    <header class="card-header">
-      <div class="title-group">
-        <!-- Pictogramă SVG reprezentativă (bec / inspirație) -->
-        <svg
-          class="icon"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M9 18h6" />
-          <path d="M10 22h4" />
-          <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />
-        </svg>
-        <h1>Sfatul Zilei</h1>
+  <main class="app-container">
+    <header class="app-header">
+      <div class="visual-bar">
+        <div class="icon-wrapper" aria-hidden="true">
+          <svg
+            id="app-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="36"
+            height="36"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M9 18h6" />
+            <path d="M10 22h4" />
+            <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />
+          </svg>
+        </div>
+        <span id="status-badge" class="status-badge">Pregătit</span>
       </div>
 
-      <!-- Badge colorat de status -->
-      <span id="statusBadge" class="badge badge--loading">Se încarcă</span>
+      <h1 id="app-title">Generator de Sfaturi</h1>
+      <p id="app-subtitle">Primește un sfat aleatoriu cu un singur clic, direct din Advice Slip API.</p>
     </header>
 
-    <section class="advice-section">
-      <blockquote id="adviceText" class="advice-text">
-        Apasă butonul de mai jos pentru a primi un sfat.
+    <section class="advice-section" aria-labelledby="app-title">
+      <blockquote id="advice-text" class="advice-text">
+        Apasă pe butonul de mai jos pentru a genera primul sfat.
       </blockquote>
 
-      <!-- Mesaj de Loading -->
-      <div id="loadingMessage" class="loading hidden" aria-live="polite">
-        <span class="spinner" aria-hidden="true"></span>
-        <span>Se încarcă un sfat nou...</span>
+      <div id="feedback-container" class="feedback-container" aria-live="polite">
+        <p id="loading-message" class="loading-message" hidden>
+          Se încarcă un sfat nou...
+        </p>
+        <p id="error-message" class="error-message" role="alert" hidden></p>
       </div>
 
-      <!-- Casetă roșie pentru afișarea erorilor -->
-      <div id="errorBox" class="error-box hidden" role="alert"></div>
+      <div class="actions">
+        <div class="id-search">
+          <label for="advice-id-input" class="sr-only">Caută după ID (opțional)</label>
+          <input
+            type="number"
+            id="advice-id-input"
+            class="id-input"
+            min="1"
+            step="1"
+            placeholder="ID opțional"
+            aria-label="ID sfat (opțional)"
+          >
+        </div>
+        <button id="generate-btn" type="button">Generează sfat nou</button>
+      </div>
     </section>
 
-    <div class="actions">
-      <button id="fetchBtn" type="button" class="btn">
-        Generează un sfat nou
-      </button>
-    </div>
-
-    <!-- Tabel cu metadate -->
-    <section class="meta-section" aria-label="Metadate sfat">
-      <table class="meta-table">
+    <section class="meta-section" aria-label="Detalii sfat">
+      <table id="advice-meta-table" class="meta-table">
+        <thead>
+          <tr>
+            <th scope="col">Detaliu</th>
+            <th scope="col">Valoare</th>
+          </tr>
+        </thead>
         <tbody>
           <tr>
-            <th>ID Sfat</th>
-            <td id="metaId">—</td>
+            <th scope="row">ID sfat</th>
+            <td id="advice-id">—</td>
           </tr>
           <tr>
-            <th>Număr de caractere</th>
-            <td id="metaChars">—</td>
+            <th scope="row">Lungime text (caractere)</th>
+            <td id="advice-length">—</td>
           </tr>
           <tr>
-            <th>Sursa API</th>
-            <td id="metaSource">Advice Slip API (api.adviceslip.com)</td>
+            <th scope="row">Număr de cuvinte</th>
+            <td id="advice-words">—</td>
           </tr>
           <tr>
-            <th>Ora preluării</th>
-            <td id="metaTime">—</td>
+            <th scope="row">Sursă API</th>
+            <td id="advice-source">Advice Slip API</td>
+          </tr>
+          <tr>
+            <th scope="row">Ora actualizării</th>
+            <td id="advice-updated">—</td>
           </tr>
         </tbody>
       </table>
     </section>
   </main>
 
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
