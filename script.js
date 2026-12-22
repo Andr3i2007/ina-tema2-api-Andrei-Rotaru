@@ -55,7 +55,7 @@ function formatCurrentTime() {
 
 async function fetchAdvice() {
   const rawId = adviceIdInput.value.trim();
-  let endpoint = BASE_API_URL;
+  let endpoint = `${BASE_API_URL}?t=${Date.now()}`;
 
   if (rawId !== "") {
     const parsedId = Number(rawId);
@@ -63,7 +63,7 @@ async function fetchAdvice() {
       showError("Te rog introdu un ID valid (număr întreg pozitiv).");
       return;
     }
-    endpoint = `${BASE_API_URL}/${parsedId}`;
+    endpoint = `${BASE_API_URL}/${parsedId}?t=${Date.now()}`;
   }
 
   console.log(`[Advice API] Pornire cerere către: ${endpoint}`);
@@ -101,6 +101,7 @@ async function fetchAdvice() {
     console.error("[Advice API] Eroare la preluarea sfatului:", error);
     showError(`Nu s-a putut încărca sfatul: ${error.message}`);
   } finally {
+    // Se execută mereu (atât la succes, cât și la eroare/Offline)
     setLoadingState(false);
   }
 }
