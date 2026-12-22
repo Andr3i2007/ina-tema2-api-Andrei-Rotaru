@@ -41,7 +41,7 @@ Aplicație web dinamică realizată pentru **Tema 2 – Informatică Aplicată (
 * **Link aplicație:** `https://<username-ul-tau>.github.io/ina-tema2-api-Andrei-Rotaru/` *(înlocuiește sau șterge secțiunea dacă nu folosești GitHub Pages)*
 
 ## Autor și API integrat
-* **Student:** Andrei Rotaru (Grupa `___`)
+* **Student:** Andrei Rotaru (Grupa `3111Da`)
 * **Disciplină:** Informatică Aplicată (InA) – Anul I
 * **API:** https://api.adviceslip.com/advice
 ````[cite: 14, 17, 18, 19, 21, 22]
