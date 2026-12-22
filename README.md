@@ -38,7 +38,7 @@ Aplicație web dinamică realizată pentru **Tema 2 – Informatică Aplicată (
 4. *(Opțional)* Apasă **`F12`** → tab-ul **Console** pentru a urmări log-urile și răspunsul JSON, sau **Network → Offline** pentru a testa tratarea erorilor.
 
 ## Demo Live (GitHub Pages – opțional)
-* **Link aplicație:** `https://<username-ul-tau>.github.io/ina-tema2-api-Andrei-Rotaru/` *(înlocuiește sau șterge secțiunea dacă nu folosești GitHub Pages)*
+* **Link aplicație:** https://andr3i2007.github.io/ina-tema2-api-Andrei-Rotaru/
 
 ## Autor și API integrat
 * **Student:** Andrei Rotaru (Grupa `3111Da`)
